@@ -6,9 +6,9 @@ A simple cURL-like Java HTTP client.
 
 ## Features
 
-- Fluent API for building HTTP requests (GET, POST, PUT, DELETE, HEAD, OPTIONS, CONNECT, TRACE)
+- Fluent API for building HTTP requests (GET, POST, PUT, DELETE, HEAD, OPTIONS, TRACE)
 - Support for query parameters, headers, body (String or stream), compression, SSL configuration, proxies, and timeouts
-- Automatic in-memory or on-disk caching of request/response bodies
+- Automatic in-memory or on-disk caching of response bodies
 - Synchronous and asynchronous (callback) execution
 - Minimal dependencies (only Apache Commons IO)
 
@@ -54,11 +54,13 @@ try (CurlResponse response = Curl.get("https://example.com")
 ### Asynchronous request
 
 ```java
+import java.util.concurrent.ForkJoinPool;
 import org.codelibs.curl.Curl;
 
 Curl.post("https://api.example.com/items")
     .body("{\"name\":\"item1\"}")
     .header("Content-Type", "application/json")
+    .threadPool(ForkJoinPool.commonPool()) // without this, the request runs on the calling thread
     .execute(
         response -> System.out.println("Async status: " + response.getHttpStatusCode()),
         error -> error.printStackTrace());
@@ -66,7 +68,7 @@ Curl.post("https://api.example.com/items")
 
 ## API Overview
 
-- `org.codelibs.curl.Curl`: entry point for HTTP methods (GET, POST, PUT, DELETE, HEAD, OPTIONS, CONNECT, TRACE).
+- `org.codelibs.curl.Curl`: entry point for HTTP methods (GET, POST, PUT, DELETE, HEAD, OPTIONS, TRACE).
 - `org.codelibs.curl.CurlRequest`: builder for HTTP requests.
 - `org.codelibs.curl.CurlResponse`: wrapper for HTTP responses.
 - `org.codelibs.curl.CurlException`: unchecked exception for errors.
